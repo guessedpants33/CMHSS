@@ -2,17 +2,17 @@
 
 When journalists write about food insecurity, how often do they describe neighbours organising help for one another? I compared that coverage with reporting on food banks, charities and welfare policy.
 
-[**Read the original report (PDF)**](docs/report.pdf) · [Methods and limitations](#10-reconstruction-settings-and-limitations)
+[**Read my report (PDF)**](docs/report.pdf) · [Methods and limitations](#10-reconstruction-settings-and-limitations)
 
-The original report states it covers **13,670 articles from 1999 to 2025**. The share matching mutual aid keywords peaked in **2020**. This measures language in the articles collected, not how often people provided mutual aid.
+I analysed Guardian coverage from **1999 to 2025** and recorded **13,670 articles** in my report. I found that the share of articles matching my mutual aid keywords peaked in **2020**. That tells me how often journalists used those terms. I can’t infer how often people helped each other from news coverage alone.
 
-## Original report results
+## What I found
 
 ![Mean sentiment by year in the original analysis](results/report/sentiment_trend.png)
 
 ![Topic prevalence over time in the original analysis](results/report/topic_trends.png)
 
-These figures were extracted from the original report, not regenerated during validation.
+I’ve included the charts from my coursework so you can see how sentiment and topic prevalence changed over time.
 
 ## How the analysis works
 
@@ -23,13 +23,13 @@ These figures were extracted from the original report, not regenerated during va
 | Which articles and terms appeared together or shared language? | Cosine similarity between articles and word co-occurrence within articles |
 | How did the tone vary? | VADER sentiment scores by year and category |
 
-**Reproducibility.** The six Python scripts reconstruct the coursework analysis from the report. Some original settings and the source dataset are unavailable. The report’s category counts also differ from its stated total. See [the cross-checks](#13-cross-checks-against-the-final-report) before comparing results.
+I reconstructed the six scripts from my report. I don’t have the full dataset or every setting I used, and the category counts I recorded don’t add up to the total. I explain the [discrepancy below](#13-cross-checks-against-the-final-report).
 
 ## Repository layout
 
 - `src/` — data collection, cleaning, modelling, similarity, co-occurrence and sentiment analysis.
 - `docs/` — original report and validation notes.
-- `results/report/` — figures extracted from the original report (not regenerated).
+- `results/report/` — figures extracted from my coursework report (not regenerated).
 - `tests/` — mocked API pagination and synthetic pipeline validation.
 
 ## 1. Set up the project
@@ -48,7 +48,7 @@ On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1
 
 ## 2. Configure the Guardian API key
 
-I obtain an API key from https://open-platform.theguardian.com/access/ and set it as an environment variable. I do not include the key in my submitted source code.
+Get a [Guardian API key](https://open-platform.theguardian.com/access/) and set it in your terminal. Keep it out of source control.
 
 On macOS or Linux:
 
@@ -62,7 +62,7 @@ On Windows PowerShell:
 $env:GUARDIAN_API_KEY = "YOUR_API_KEY"
 ```
 
-I run the following commands in the same terminal session from the project root.
+Run the remaining commands in the same terminal from the project root.
 
 ## 3. Collect the articles
 
@@ -74,7 +74,7 @@ python -m src.collect_guardian --out data/raw_guardian.jsonl
 
 I use two keyword queries covering food insecurity and mutual aid, search by year, and remove duplicate article IDs. I keep the full body text and article metadata returned by the API. I use a 1.1-second delay between requests and a maximum of 450 requests per invocation. If the collector reaches this limit or the API quota, I rerun the same command after the quota permits further requests. I retain the raw file and its checkpoint so collection can resume. I wait for `Collection complete` before building the dataset.
 
-If I already have the original `data/dataset.csv` from the coursework, I can place it in the data directory and begin at step 5, provided it has compatible columns (`id`, `title`, `text`, `year`, `bucket`, and `text_raw` or `date` where needed). I use the original dataset rather than recollecting it when exact corpus reproducibility matters.
+If you already have a compatible `data/dataset.csv`, skip to step 5. You’ll need `id`, `title`, `text`, `year`, `bucket`, and `text_raw` or `date` where required.
 
 ## 4. Build the dataset
 
@@ -118,7 +118,7 @@ python -m src.sentiment_analysis --time_grain year --max_chars 4000
 
 ## 9. Review the results
 
-I find the following outputs in the `results/` directory:
+You’ll find these files in `results/`.
 
 | File | Description |
 | --- | --- |
@@ -136,7 +136,7 @@ I find the following outputs in the `results/` directory:
 
 ## 10. Reconstruction settings and limitations
 
-I use the following settings in this reconstructed version. The report confirms the main LDA, TF-IDF, co-occurrence and sentiment parameters. Other settings are reconstruction choices:
+I used my report to recover the main LDA, TF-IDF, co-occurrence and sentiment settings. I’ve flagged where I had to fill in missing details below.
 
 - Collection: food insecurity, food poverty, food banks, food pantry, free school meals and hunger; mutual aid, community food and community kitchen. The exact query strings are in `src/collect_guardian.py`. I do not impose a UK-only geographic filter, so the corpus can include international stories.
 - Preprocessing: lowercase text, remove URLs and non-alphabetic characters, normalise whitespace, and retain a separate raw-text column. I use no NLTK downloads. The exact keyword rules for the four buckets are in `src/build_dataset.py`.
@@ -146,7 +146,7 @@ I use the following settings in this reconstructed version. The report confirms 
 - Co-occurrence: binary document-term matrix, minimum document frequency 25, maximum document frequency 0.4, up to 6,000 terms, alphabetic token pattern `(?u)\b[a-z]{2,}\b`, English stop words plus selected contraction fragments, reporting and time words. The exact expanded list is reconstructed. Counts represent shared documents, not necessarily adjacent words.
 - Sentiment: VADER, 4,000-character cap, positive compound score greater than 0.05, negative score less than -0.05, and neutral otherwise, following the strict inequalities printed in the final report. I reset the row index before joining scores to articles.
 
-I expect recollection and reconstructed settings to produce potentially different article counts, topic numbers, classification metrics and figures from the original report. I do not present reconstructed results as the original results. I also recognise that Guardian coverage does not represent all UK news or the actual prevalence of food insecurity.
+I expect recollection and reconstructed settings to produce potentially different article counts, topic numbers, classification metrics and figures from my coursework report. I do not present reconstructed results as the original results. I also recognise that Guardian coverage does not represent all UK news or the actual prevalence of food insecurity.
 
 ## 11. Troubleshooting
 
@@ -154,17 +154,17 @@ If I receive `ModuleNotFoundError`, I reinstall the requirements using the same 
 
 ## 12. Verification of this reconstruction
 
-The reorganised pipeline has an offline integration test exercising collection pagination, deduplication and resumption with mocked API responses, followed by all five analysis stages on synthetic article text, including VADER. Run:
+I use mocked API responses to check pagination, deduplication and resuming a collection. The offline tests also run all five analysis stages on synthetic articles, including VADER sentiment scoring.
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-See [verification notes](docs/verification.md). The original Guardian corpus remains unavailable, so the historical quantitative results are not revalidated by the synthetic fixture. Live Guardian API access requires your own key.
+I’ve documented [what the tests cover](docs/verification.md). You’ll need your own key for live collection.
 
 ## 13. Cross-checks against the final report
 
-The report gives 13,670 articles, but its four printed bucket counts (12,480, 581, 49 and 119) sum to 13,229. If the total and other three counts are correct, the mutual-aid-only count would be 490. I cannot resolve this discrepancy without the original dataset. I do not hard-code these counts or the report's topic labels, AUCs or sentiment results.
+I recorded 13,670 articles in total, but my four category counts (12,480, 581, 49 and 119) add up to 13,229. That leaves a gap of 441 articles. Without the original data, I can’t tell which figure needs correcting.
 
-The report does not specify the classifier's exact positive-class definition (including whether the `both` bucket is positive), split, or linear estimator. I retain the reconstructed exclusive-bucket logistic regression as documented above. I use the standalone `vaderSentiment` package rather than NLTK's wrapper. The report describes sentiment/topic correlations and a 2020 mutual-aid peak, but the original values and calculation code are unavailable. Those claims need checking against the original outputs.
+I didn’t record the exact positive class, data split or estimator in my report. For this version I compare the exclusive `food_insecurity` and `mutual_aid` groups using logistic regression and use `vaderSentiment` directly. I haven’t reproduced the sentiment–topic correlations or the 2020 peak from the original data.
 

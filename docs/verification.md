@@ -1,5 +1,5 @@
-# Local verification
+# How I checked my work
 
-The six reorganised scripts retain the reconstructed analysis methodology. Offline integration tests passed on Python 3.12.16: the collector resumed across mocked pages, deduplicated overlapping results and completed both query tasks; the remaining five stages ran on 60 invented article records using the installed scikit-learn, SciPy, pandas, matplotlib and VADER dependencies. The test checked that expected model, similarity, co-occurrence and sentiment outputs were non-empty.
+I split the checks into two parts because I don’t have the original corpus. First, I used mocked Guardian responses to check that the collector resumes across pages, drops duplicate articles and completes both queries. Then I used 60 synthetic articles to exercise dataset preparation, topic modelling, classification, similarity, co-occurrence and VADER sentiment scoring.
 
-The real Guardian API was not called; no API key was supplied. The original raw corpus and its settings are not fully available and the report contains an inconsistent category total, so none of the historical findings are claimed as freshly reproduced. Figures are extracted directly from the original report, separate from regenerated results. Do not publish raw licensed news text.
+Both checks passed on Python 3.12.16. The tests check that the expected outputs contain data. I haven’t tested live collection with a Guardian API key or reproduced my historical results. I’ve kept the charts from my report separate from the outputs you generate locally.
